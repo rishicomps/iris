@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Concrete Strength Predictor</title>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+</head>
+<body>
+  <h1>Concrete Strength Predictor</h1>
+
+  <form id="input-form">
+    <input id="cement" placeholder="Cement">
+    <input id="slag" placeholder="Slag">
+    <input id="flyash" placeholder="Fly Ash">
+    <input id="water" placeholder="Water">
+    <input id="super" placeholder="Superplasticizer">
+    <input id="coarse" placeholder="Coarse Aggregate">
+    <input id="fine" placeholder="Fine Aggregate">
+    <input id="age" placeholder="Age">
+    <button type="submit">Predict</button>
+  </form>
+
+  <h2 id="result"></h2>
+
+  <script>
+    let session;
+    async function loadModel() {
+      session = await ort.InferenceSession.create("concrete_regressor.onnx");
+    }
+    loadModel();
+
+    document.getElementById("input-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = new Float32Array([
+        parseFloat(cement.value),
+        parseFloat(slag.value),
+        parseFloat(flyash.value),
+        parseFloat(water.value),
+        parseFloat(super.value),
+        parseFloat(coarse.value),
+        parseFloat(fine.value),
+        parseFloat(age.value),
+      ]);
+      const tensor = new ort.Tensor("float32", input, [1, 8]);
+      const result = await session.run({ input: tensor });
+      const output = result.output.data[0];
+      resultElem.innerText = "Prediction: " + output.toFixed(2);
+    });
+  </script>
+</body>
+</html>
